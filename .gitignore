@@ -218,3 +218,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project environments, large checkpoints, videos, and submission archives
+.venv*
+runs/**/checkpoints/*.pt
+*.mp4
+nhom-*.zip
+!runs/**/config.yaml
+!runs/**/progress.csv
+!runs/**/evals.csv
+!*.json
+!checkpoints/best_*.pt
