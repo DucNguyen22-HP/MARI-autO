@@ -1,0 +1,43 @@
+# Cấu hình pilot màn thưởng 2-1 (~500k bước mới từ checkpoints/best_1-1.pt)
+# best_1-1.pt có global_step = 2_002_944 -> total_steps = 2_500_000 chạy thêm 499_712 bước (122 updates)
+level: "2-1"
+seed: 101
+device: auto
+run_dir: "runs/2-1/pilot_2-1"
+resume: "checkpoints/best_1-1.pt"
+torch_threads: 2
+checkpoint_every: 500_000
+eval_episodes: 5
+eval_max_steps: 3000
+video: true
+
+env:
+  actions: simple
+  frame_skip: 4
+  frame_stack: 4
+  size: 84
+  # [x_pos, time, death, coin, enemy]
+  weights: [1.0, 1.0, 2.0, 0.05, 0.05]
+  noop_max: 30
+  normalize_reward: true
+
+model: {}
+
+algo:
+  num_envs: 16
+  num_steps: 256
+  num_minibatches: 8
+  update_epochs: 4
+  total_steps: 2_500_000
+  lr: 1.5e-4
+  anneal_lr: false # Tắt anneal để giữ nguyên lr=1.5e-4 khi resume từ global_step=2_002_944
+  adam_eps: 1.0e-5
+  gamma: 0.9
+  gae_lambda: 0.95
+  clip_coef: 0.2
+  clip_vloss: false
+  norm_adv: true
+  ent_coef: 0.01
+  vf_coef: 0.25
+  max_grad_norm: 0.5
+  target_kl: null
