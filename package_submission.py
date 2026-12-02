@@ -74,6 +74,12 @@ def check_and_package(group_num: str, output_dir: str = "."):
                     for file in files:
                         if file.endswith((".pyc", ".pyo", ".DS_Store")) or "__pycache__" in root:
                             continue
+                        # Trong runs/ chỉ lấy config.yaml, progress.csv, evals.csv (bỏ checkpoint .pt và video .mp4 trung gian)
+                        if p.name == "runs" and file not in ("config.yaml", "progress.csv", "evals.csv"):
+                            continue
+                        # Trong checkpoints/ chỉ lấy best_*.pt và README.md (bỏ latest.pt nếu có)
+                        if p.name == "checkpoints" and not (file.startswith("best_") and file.endswith(".pt")) and file != "README.md":
+                            continue
                         f_path = Path(root) / file
                         zf.write(f_path, arcname=str(f_path))
                 print(f"  + Thêm thư mục: {p}/")
