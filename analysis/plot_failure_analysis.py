@@ -11,6 +11,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -31,11 +33,12 @@ def plot_failure_distribution(json_file: str, output_path: str = "analysis/failu
         print(f"[!] Không có dữ liệu x_pos trong tệp {json_file}")
         return
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     plt.figure(figsize=(10, 6))
 
-    # Vẽ histogram phân bố vị trí x cuối lượt
-    counts, bins, patches = plt.hist(x_positions, bins=15, color="#e74c3c", edgecolor="black", alpha=0.75)
+    # Vẽ histogram phân bố vị trí x cuối lượt (cố định thang 0..3250 để không bị méo khi toàn bộ đạt 3161)
+    x_max = max(3250, max(x_positions) + 50)
+    counts, bins, patches = plt.hist(x_positions, bins=16, range=(0, x_max), color="#e74c3c", edgecolor="black", alpha=0.75)
     plt.axvline(mean_x, color="blue", linestyle="dashed", linewidth=2, label=f"Vị trí x trung bình: {mean_x:.0f}")
     plt.axvline(3160, color="green", linestyle=":", linewidth=2, label="Vị trí cột cờ (~3160)")
 
@@ -47,6 +50,7 @@ def plot_failure_distribution(json_file: str, output_path: str = "analysis/failu
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
+    plt.close()
     print(f"[✓] Đã lưu biểu đồ phân tích thất bại vào: {output_path}")
 
 

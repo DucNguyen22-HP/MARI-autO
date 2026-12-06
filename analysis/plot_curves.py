@@ -8,6 +8,8 @@ Phụ trách: SV3 (Giai đoạn 3 & 4: T7 28/11 đến T3 1/12)
 import argparse
 import os
 from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -19,7 +21,7 @@ def plot_learning_curves(log_file: str, output_path: str = "analysis/learning_cu
         return
 
     df = pd.read_csv(log_path)
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
     step_col = "global_step" if "global_step" in df.columns else ("step" if "step" in df.columns else df.columns[0])
     steps = df[step_col]
@@ -81,6 +83,7 @@ def plot_learning_curves(log_file: str, output_path: str = "analysis/learning_cu
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
+    plt.close(fig)
     print(f"[✓] Đã lưu 6 biểu đồ đường cong học tập vào: {output_path}")
 
 
