@@ -2,7 +2,7 @@ level: 2-1
 seed: 101
 device: auto
 run_dir: runs/2-1/pilot_2-1
-resume: checkpoints/best_1-1.pt
+resume: runs/2-1/pilot_2-1/checkpoints/step_002502656.pt
 torch_threads: 2
 checkpoint_every: 500000
 eval_episodes: 5
@@ -27,7 +27,7 @@ algo:
   num_steps: 256
   num_minibatches: 8
   update_epochs: 4
-  total_steps: 2500000
+  total_steps: 7000000
   lr: 0.00015
   anneal_lr: false
   adam_eps: 1.0e-05

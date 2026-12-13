@@ -1,0 +1,45 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.22, pytest-9.2.0, pluggy-1.7.0 -- /home/lakaka/micromamba/envs/mario-ppo/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Projects/ReinforcementLearning/MARI-autO
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 35 items
+
+tests/test_gae.py::test_two_step_terminal PASSED                         [  2%]
+tests/test_gae.py::test_two_step_truncated_bootstraps_from_final_obs PASSED [  5%]
+tests/test_gae.py::test_rollout_boundary_bootstraps_from_last_value PASSED [  8%]
+tests/test_gae.py::test_truncation_mid_rollout_cuts_recursion PASSED     [ 11%]
+tests/test_gae.py::test_terminal_mid_rollout_no_bootstrap PASSED         [ 14%]
+tests/test_gae.py::test_lambda_zero_is_td_error PASSED                   [ 17%]
+tests/test_gae.py::test_lambda_one_full_episode_is_monte_carlo PASSED    [ 20%]
+tests/test_gae.py::test_shapes_and_independent_envs PASSED               [ 22%]
+tests/test_model.py::test_forward_shapes PASSED                          [ 25%]
+tests/test_model.py::test_forward_accepts_other_action_counts_and_channels PASSED [ 28%]
+tests/test_model.py::test_act_samples_valid_actions_with_matching_logp_and_value PASSED [ 31%]
+tests/test_model.py::test_initial_policy_is_close_to_uniform PASSED      [ 34%]
+tests/test_model.py::test_gradients_reach_every_parameter PASSED         [ 37%]
+tests/test_pipeline.py::test_parse_level PASSED                          [ 40%]
+tests/test_pipeline.py::test_make_env_observation_and_reward PASSED      [ 42%]
+tests/test_pipeline.py::test_eval_env_has_raw_reward_and_no_noops PASSED [ 45%]
+tests/test_pipeline.py::test_train_smoke_writes_progress_and_checkpoints PASSED [ 48%]
+tests/test_pipeline.py::test_evaluate_checkpoint_reports_flag_rate PASSED [ 51%]
+tests/test_ppo.py::test_clipped_policy_loss_hand_batch PASSED            [ 54%]
+tests/test_ppo.py::test_clipped_policy_loss_never_above_unclipped_objective PASSED [ 57%]
+tests/test_ppo.py::test_value_loss_hand_batch PASSED                     [ 60%]
+tests/test_ppo.py::test_value_loss_clipped_variant PASSED                [ 62%]
+tests/test_ppo.py::test_diagnostics_hand_batch PASSED                    [ 65%]
+tests/test_ppo.py::test_total_loss_hand_batch PASSED                     [ 68%]
+tests/test_ppo.py::test_total_loss_gradients_hand_batch PASSED           [ 71%]
+tests/test_ppo.py::test_total_loss_normalised_advantages PASSED          [ 74%]
+tests/test_ppo.py::test_ppo_update_improves_surrogate_and_reports_stats PASSED [ 77%]
+tests/test_ppo.py::test_ppo_update_kl_early_stop PASSED                  [ 80%]
+tests/test_wrappers.py::test_frameskip_repeats_action_and_sums_vector_reward PASSED [ 82%]
+tests/test_wrappers.py::test_frameskip_max_pools_last_two_frames PASSED  [ 85%]
+tests/test_wrappers.py::test_frameskip_stops_at_episode_end PASSED       [ 88%]
+tests/test_wrappers.py::test_grayresize_shape_dtype_and_brightness PASSED [ 91%]
+tests/test_wrappers.py::test_grayresize_uses_luminance_not_channel_mean PASSED [ 94%]
+tests/test_wrappers.py::test_scalarize_reward_dot_product_and_info PASSED [ 97%]
+tests/test_wrappers.py::test_scalarize_reward_rejects_wrong_weight_count PASSED [100%]
+
+============================= 35 passed in 28.96s ==============================
