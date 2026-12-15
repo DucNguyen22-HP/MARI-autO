@@ -71,6 +71,8 @@ def check_and_package(group_num: str, output_dir: str = "."):
                 print(f"  + Thêm file: {p}")
             elif p.is_dir():
                 for root, _, files in os.walk(p):
+                    if p.name == "runs" and any(part.startswith("_") for part in Path(root).relative_to(p).parts):
+                        continue
                     for file in files:
                         if file.endswith((".pyc", ".pyo", ".DS_Store")) or "__pycache__" in root:
                             continue
