@@ -6,15 +6,29 @@ Phụ trách: SV3 (Giai đoạn 3 & 4: T7 28/11 đến T3 1/12)
 "Theo số bước: lợi tức, vị trí x, tỉ lệ chạm cờ, entropy, approxKL, tỉ lệ cắt."
 """
 import argparse
-import os
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+import yaml
+
+# Tọa độ cột cờ quan sát từ dữ liệu đánh giá thực tế trong repo
+FLAG_X_BY_LEVEL = {"1-1": 3161, "3-1": 3193}
 
 
-def plot_learning_curves(log_file: str, output_path: str = "analysis/learning_curves.png"):
+def _infer_flag_x(log_path: Path, flag_x: int | None) -> int | None:
+    if flag_x is not None:
+        return flag_x
+    cfg_path = log_path.parent / "config.yaml"
+    if cfg_path.exists():
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        level = str(cfg.get("level", ""))
+        return FLAG_X_BY_LEVEL.get(level)
+    return None
+
+
+def plot_learning_curves(log_file: str, output_path: str = "analysis/learning_curves.png", flag_x: int | None = None):
     log_path = Path(log_file)
     if not log_path.exists():
         print(f"[!] Không tìm thấy tệp nhật ký: {log_file}")
@@ -38,12 +52,14 @@ def plot_learning_curves(log_file: str, output_path: str = "analysis/learning_cu
         axes[0, 0].grid(True, linestyle="--", alpha=0.5)
 
     # 2. Vị trí x trung bình (x_pos)
+    ref_flag_x = _infer_flag_x(log_path, flag_x)
     if "x_pos" in df.columns:
         axes[0, 1].plot(steps, df["x_pos"], color="#2ca02c", linewidth=1.5)
-        axes[0, 1].axhline(y=3160, color="red", linestyle=":", label="Cột cờ (~3160)")
+        if ref_flag_x is not None:
+            axes[0, 1].axhline(y=ref_flag_x, color="red", linestyle=":", label=f"Cột cờ (~{ref_flag_x})")
+            axes[0, 1].legend()
         axes[0, 1].set_title("2. Vị trí x trung bình cuối lượt", fontsize=11, fontweight="bold")
         axes[0, 1].set_ylabel("Tọa độ x")
-        axes[0, 1].legend()
         axes[0, 1].grid(True, linestyle="--", alpha=0.5)
 
     # 3. Tỉ lệ chạm cờ (flag_rate)
@@ -91,5 +107,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Vẽ đường cong học tập từ progress.csv")
     p.add_argument("--log", default="runs/1-1/sv1_run/progress.csv", help="Đường dẫn tệp progress.csv")
     p.add_argument("--out", default="analysis/learning_curves.png", help="Đường dẫn tệp ảnh xuất ra")
+    p.add_argument("--flag-x", type=int, default=None, help="Tọa độ cột cờ tham chiếu (mặc định tự nhận theo config.yaml)")
     args = p.parse_args()
-    plot_learning_curves(args.log, args.out)
+    plot_learning_curves(args.log, args.out, args.flag_x)
