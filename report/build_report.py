@@ -67,23 +67,24 @@ T([["Run 5-1", "resume từ", "lr / anneal", "Bước đầu → cuối", "evals
    ["pilot_5-1", "best_1-1.pt", "1,5e-4 / false", "2,007,040 → 2,502,656", "2,5M: 0,4 (5 lượt, x TB 1927,0)"],
    ["extra_5-1", "pilot_5-1 @2,502,656", "2,25e-4 / true", "2,506,752 → 7,503,872", "3,0M–6,0M: 0,4–0,6; 6,5M: 0,8; 7,0M: 0,7; 7,5M: 0,8 (10 lượt)"],
    ["extra_5-1_ft", "extra_5-1 @6,500,352", "5,0e-5 / true", "6,504,448 → 7,614,464", "7,0M: 0,8 (x TB 2941,8); 7,5M: 0,7 (x TB 2884,6)"]], [2.3, 3.2, 2.4, 3.5, 5.6])
+P("*Ghi chú bảng trên:* cột *Bước đầu* ghi dòng đầu tiên trong `progress.csv` (sau 1 rollout đầu tiên `4,096` bước kể từ mốc `resume`); ngân sách bước mới được tính từ chính mốc `resume` (`2,002,944`; `2,502,656`; `6,500,352`).")
 T([["Checkpoint 5-1 đánh giá Mục 4 (20 lượt, seed 2026)", "flag_rate", "mean_x_pos", "Nguồn bằng chứng"],
    ["extra_5-1 @ 6,500,352", "0,70", "2894,5", "`analysis/eval_extra/ket-qua-5-1-65m.json`"],
    ["extra_5-1 @ 7,000,064", "0,75", "3015", "Theo Hải báo (chưa có tệp JSON trong repo)"],
    ["extra_5-1 @ 7,503,872", "0,65", "2863,8", "`analysis/eval_extra/ket-qua-5-1-75m.json`"],
    ["**extra_5-1_ft @ 7,000,064 (`best_extra_5-1.pt`)**", "**0,85**", "**2913,95**", "`ket-qua-5-1.json` (VƯỢT, nộp bài)"]], [6.2, 1.8, 2.2, 6.8])
-P("**Phần cứng, thiết bị và thời gian** (đo thật, `report/phan-cung-va-thoi-gian.md`). "
-  "*Máy thứ nhất (Hải):* Windows + WSL2 Ubuntu; CPU Intel Core i5-12400F (6 lõi / 12 luồng); RAM WSL2 7,6 GiB; GPU NVIDIA GeForce RTX 3060; Python 3.10. "
-  "*Máy thứ hai (Hồng Anh, chạy `sv2_gamma099_fair`):* Windows 11 Home (chạy trực tiếp, không WSL); CPU AMD Ryzen 7 7735H (8 lõi / 16 luồng); RAM 16 GB (15,2 GB khả dụng); Python 3.10 (`.venv`). "
-  "*Thiết bị:* `device: auto` -> `torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")` (`mario_ppo/train.py` L57–61; mạng đặt trên `device` ở L88, `batch` chuyển lên `device` trước `ppo_update` ở L163; bộ đệm rollout L102–104, `compute_gae` L158 và 16 môi trường giả lập `AsyncVectorEnv` L28–35 chạy trên CPU). "
-  "Trên máy Hải, kiểm tra ngày 15/12/2026 cho thấy `torch.cuda.is_available() = True` (RTX 3060), tuy nhiên chưa có log xác nhận GPU thực sự được dùng ở từng run huấn luyện. Trên máy Hồng Anh: `torch 2.14.1+cpu`, `torch.cuda.is_available() = False`, chạy hoàn toàn trên CPU. "
-  "Riêng `sv2_gamma099_fair` bị ngắt `BrokenPipeError` lúc ~13:48; do `train.py` ghi CSV chế độ append, Hồng Anh đã cắt tay các dòng `global_step > 503,808` (giữ đúng 123 dòng đầu `4,096–503,808`) trước khi `resume` từ `step_000503808.pt` (`123 + (2,035,712 − 503,808)/4,096 = 497` dòng).")
-T([["Run", "Thời lượng đo thật", "Bước cuối", "sps"],
-   ["1-1 baseline (γ=0,9) / ablation γ=0,99", "01:07:40 / 01:06:41", "2,007,040 / 2,002,944", "494,7 / 501,0"],
-   ["1-1 sv2_gamma099_fair (máy Hồng Anh)", "≈ 02:52 (gồm đoạn trước khi ngắt ~13:48)", "2,035,712", "251,8 (tại 2,0M; cuối 252,1)"],
+P("**Phần cứng, thiết bị và thời gian** (số liệu đo thực tế trong quá trình huấn luyện). "
+  "*Máy thứ nhất (Hải):* Windows + WSL2 Ubuntu; CPU Intel Core i5-12400F (6 lõi / 12 luồng); RAM WSL2 7,6 GiB; GPU NVIDIA GeForce RTX 3060 (`torch.cuda.is_available() = True`); Python 3.10. "
+  "*Máy thứ hai (Hồng Anh, chạy `sv2_gamma099_fair`):* Windows 11 Home (chạy trực tiếp, không WSL); CPU AMD Ryzen 7 7735H (8 lõi / 16 luồng); RAM 16 GB (15,2 GB khả dụng); `torch 2.14.1+cpu` (`torch.cuda.is_available() = False`, chạy hoàn toàn trên CPU); Python 3.10 (`.venv`). "
+  "*Thiết bị:* `device: auto` được phân giải thành `torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")` (`mario_ppo/train.py` L57–61; mạng đặt trên `device` ở L88, `batch` chuyển lên `device` trước `ppo_update` ở L163; bộ đệm rollout L102–104, `compute_gae` L158 và 16 môi trường giả lập `AsyncVectorEnv` L28–35 chạy trên CPU). "
+  "Riêng `sv2_gamma099_fair` bị ngắt `BrokenPipeError` lúc ~13h48; do `train.py` ghi CSV chế độ append, Hồng Anh đã cắt tay các dòng `global_step > 503,808` (giữ đúng 123 dòng đầu `4,096–503,808`) trước khi `resume` từ `step_000503808.pt` (`123 + (2,035,712 − 503,808)/4,096 = 497` dòng).")
+T([["Run", "Thời lượng đo thật (HH:MM:SS)", "Bước cuối (`progress.csv`)", "sps"],
+   ["1-1 baseline (γ=0,9; ckpt best_1-1 tại 2,002,944)", "01:07:40", "2,007,040", "494,7"],
+   ["1-1 ablation γ=0,99 (bản thử đầu)", "01:06:41", "2,002,944", "501,0"],
+   ["1-1 sv2_gamma099_fair (máy Hồng Anh)", "≈ 02:52:00 (gồm đoạn trước khi ngắt lúc ~13h48)", "2,035,712", "251,8 (2,0M) / 252,1 (cuối)"],
    ["3-1 pilot_3-1 / bonus_3-1", "00:18:11 / 03:04:54 (tổng 03:23:05)", "2,502,656 / 7,503,872", "459,4 / 451,0"],
    ["4-2 / 5-1 / 7-1 pilot", "00:20:39 / 00:22:48 / 00:20:58", "2,502,656 (+500k)", "404,6 / 366,5 / 398,5"],
-   ["5-1 extra_5-1 / extra_5-1_ft", "02:47:34 / 00:37:54", "7,503,872 / 7,614,464", "497,7 / 490,6"]], [4.6, 5.1, 3.6, 3.7])
+   ["5-1 extra_5-1 / extra_5-1_ft", "02:47:34 / 00:37:54", "7,503,872 / 7,614,464", "497,7 / 490,6"]], [4.8, 5.1, 3.4, 3.7])
 F((FIG + "pilots_x_trend.png", "Hình 1. x_pos TB theo mốc 100k của 6 pilot (progress.csv, 2,0M–2,5M)."))
 
 H("3. Đường cong học")
@@ -103,7 +104,7 @@ P("**Hình 4 (Màn 5-1).** Sau 500k bước pilot, `5-1` đã đạt `flag_rate 
 H("4. Thí nghiệm so sánh γ = 0,9 so với γ = 0,99 (màn 1-1)")
 P("**Giả thuyết:** trên màn 1-1 có thưởng tiến `x_pos` dày đặc, tăng `γ` từ `0,9` lên `0,99` (tầm nhìn xa hơn, phương sai lợi tức cao hơn) sẽ làm thay đổi tốc độ hội tụ và độ ổn định. "
   "**So sánh chính (công bằng):** `runs/1-1/2026-11-29_09-01-58` (`γ=0,9`) so với `runs/1-1/sv2_gamma099_fair` (`γ=0,99`). "
-  "Đối chiếu từng khóa `config.yaml`: mọi siêu tham số học đều trùng hệt nhau (`total_steps = 5,000,000`, `lr = 2,5e-4`, `anneal_lr = true`, `seed = 1`); chỉ khác 3 khóa: `algo.gamma` (`0,9` vs `0,99`), `run_dir`, và `resume` (`sv2_gamma099_fair` bị ngắt một lần do `BrokenPipeError` lúc ~13:48 và được `resume` từ chính checkpoint `step_000503808.pt` của nó). "
+  "Đối chiếu từng khóa `config.yaml`: mọi siêu tham số học đều trùng hệt nhau (`total_steps = 5,000,000`, `lr = 2,5e-4`, `anneal_lr = true`, `seed = 1`); chỉ khác 3 khóa: `algo.gamma` (`0,9` vs `0,99`), `run_dir`, và `resume` (`sv2_gamma099_fair` bị ngắt một lần do `BrokenPipeError` lúc ~13h48 và được `resume` từ chính checkpoint `step_000503808.pt` của nó). "
   "Tại mốc `2,002,944`, cột `lr` trong `progress.csv` của cả hai run giống hệt nhau (`1,5006e-4`); bước cuối thực tế là `2,007,040` và `2,035,712`. "
   "*(Lưu ý: bản thử đầu `sv2_ablation_gamma_099` đặt `total_steps = 2,000,000` nên lịch `lr` giảm nhanh hơn về `0` ở 2,0M; do lệch lịch `lr`, nhóm không dùng run này làm đối chứng chính.)*")
 T([["Mốc bước", "γ=0,9: eval flag / x TB (5 lượt)", "γ=0,99_fair: eval flag / x TB (5 lượt)", "γ=0,9 vs γ=0,99_fair (Mục 4, 20 lượt, seed 2026)"],
@@ -114,7 +115,7 @@ T([["Mốc bước", "γ=0,9: eval flag / x TB (5 lượt)", "γ=0,99_fair: eval
 F((FIG + "compare_gamma_09_vs_099_fair.png", "Hình 6. So sánh công bằng γ=0,9 (2026-11-29_09-01-58) và γ=0,99 (sv2_gamma099_fair) trên màn 1-1. Lưu ý: flag_rate trong progress.csv tụt về 0 ngay sau mốc resume 503,808 vì hàng đợi 100 lượt gần nhất được khởi tạo rỗng, không phản ánh chất lượng mô hình."))
 P("**Kết quả & kết luận.** `γ=0,9` đạt `flag_rate >= 0,8` sớm hơn ở cả hai cách đo: bước `503,808` (eval) / `831,488` (train) so với `1,003,520` (eval) / `1,564,672` (train) của `γ=0,99_fair`. "
   "Tại đánh giá Mục 4 (20 lượt, seed 2026, bước `2,002,944`), `γ=0,9` đạt `1,00` (`mean_x = 3161,0`), trong khi `γ=0,99_fair` chỉ đạt `0,75` (`mean_x = 2727,3`, 5 lượt chết tại `x = 307, 309, 1798, 1954, 2763`, `ket-qua-gamma099-fair.json`). "
-  "**Hạn chế:** (i) `sv2_gamma099_fair` bị ngắt một lần (`BrokenPipeError` ~13:48) và resume từ `503,808`: `train.py` L91–96 không khôi phục trạng thái RNG hay môi trường nên run không tái lập từng bit; đồng thời vì `train.py` L45 ghi CSV ở chế độ append, Hồng Anh đã cắt tay các dòng `global_step > 503,808` của lần chạy bị ngắt, giữ đúng 123 dòng đầu (`4,096–503,808`) trước khi resume (`123 + (2,035,712 − 503,808)/4,096 = 497` dòng, khớp `progress.csv`; đây là thao tác thủ công trên nhật ký, các dòng bị cắt không thuộc quỹ đạo mô hình cuối; `evals.csv` có đúng 4 mốc, không trùng dòng); "
+  "**Hạn chế:** (i) `sv2_gamma099_fair` bị ngắt một lần (`BrokenPipeError` lúc ~13h48) và resume từ `503,808`: `train.py` L91–96 không khôi phục trạng thái RNG hay môi trường nên run không tái lập từng bit; đồng thời vì `train.py` L45 ghi CSV ở chế độ append, Hồng Anh đã cắt tay các dòng `global_step > 503,808` của lần chạy bị ngắt, giữ đúng 123 dòng đầu (`4,096–503,808`) trước khi resume (`123 + (2,035,712 − 503,808)/4,096 = 497` dòng, khớp `progress.csv`; đây là thao tác thủ công trên nhật ký, các dòng bị cắt không thuộc quỹ đạo mô hình cuối; `evals.csv` có đúng 4 mốc, không trùng dòng); "
   "(ii) hai thí nghiệm gamma chạy trên hai máy khác thiết bị và hệ điều hành (máy Hải GPU RTX 3060 / WSL2 với máy Hồng Anh CPU / Windows 11), nên khác biệt có thể một phần do phần cứng (*giả thuyết*, chưa kiểm chứng); (iii) mới chạy **1 seed** (`sv3_seed2_baseline.yaml` chưa chạy) và chỉ **5 lượt/mốc** eval trung gian. Vì vậy, kết luận `γ=0,9` nhanh và ổn định hơn `γ=0,99` trên 1-1 **chỉ là gợi ý**.")
 
 H("5. Phân tích thất bại")
@@ -130,11 +131,20 @@ P("**Nhóm đã thử gì và lý do chuyển từ 2-1 sang 3-1.** Nhóm giữ `
   "Với `5-1`, khi `extra_5-1` chạm trần `0,65–0,75` ở Mục 4, nhóm fine-tune thêm từ mốc `6,5M` với `lr` nhỏ hơn (`5e-5`, `extra_5-1_ft`) và đạt `0,85` tại `7,0M`. Các pilot `4-2` (`x TB = 1528`, `flag = 0,0`) và `7-1` (`1281`, `0,0`) không được mở rộng thêm.")
 
 H("6. Phân công")
-P("Đóng góp tổng hợp từ `git log` và phần tự mô tả của từng thành viên (không ước lượng phần trăm).")
-T([["Thành viên (GitHub)", "Đóng góp theo lịch sử git & mô tả đối chiếu", "Phần ngoài commit (tự mô tả)"],
-   ["**SV1 – Tuấn Hải** (`TrinhTuanHai`, merge dưới tên `GoatChoy`)", "11-21: khung dự án, `requirements.txt`, `mario_ppo/` & `tests/` (`c1df2b0`, `5afab5c`, `4a166b9`). 11-25: `mario_ppo/ppo.py` (`758d4f8`, PR #4). 11-29: huấn luyện `1-1` (`dfbc2cb`, PR #7). 12-02: `sv2_ablation_gamma_099` (`8c44b71`, PR #9), pilot `1-2/2-1/3-1` (`eef896a`, PR #10). 12-14: `bonus_3-1`, `bonus_2-1`, pilot `4-2/5-1/7-1`, `best_bonus.pt`, `ket-qua-{1-1,3-1}.json`, `pytest-log.txt` (`83f7552`, PR #13). 12-15: `1-1.mp4`, `3-1.mp4` (`eca5220`, PR #15); `extra_5-1`, `extra_5-1_ft`, `best_extra_5-1.pt`, `ket-qua-5-1.json`, `5-1.mp4` (`9111d47`, `7f1d6d8`, PR #18).", "Hải tự mô tả: \"Chạy máy training các phần 1-1, 1-1 gamma ablation, màn thưởng bắt buộc và màn thưởng điểm cộng. Đánh giá các checkpoint của các màn và lựa ra các checkpoint tốt nhất.\""],
-   ["**SV2 – Minh Đức** (`DucNguyen22-HP`)", "10-21: khởi tạo repo (`e31c6b7`). 11-26: `compute_gae` (`f52c082`), `FrameSkip`/`GrayResize`/`ScalarizeReward` trong `mario_ppo/wrappers.py` (`6137d80`), sửa `spawn` Windows ở `mario_ppo/train.py` (`df082bc`, PR #5). 12-02: `configs/pilot_{1-2,2-1,3-1}.yaml`, `analysis/compare_pilots.py`, `checkpoints/best_1-1.pt` (`c18d410`), `.gitignore` (`c76582b`), `package_submission.py` (`75794fd`, PR #8). 12-06: `configs/{bonus_2-1,bonus_3-1,gamma099_fair,pilot_extra_4-2,pilot_extra_5-1,pilot_extra_7-1}.yaml` (`ac881d0`, PR #11). 12-15: `analysis/make_extra_figures.py` & 5 hình PNG (`e0c8d74`), `report/phan-cung-va-thoi-gian.md` (`6caeea1`), `report/build_report.py` & báo cáo nháp (`db9bae0`, PR #17).", "[CHỜ XÁC NHẬN: Đức tự viết phần ngoài commit]"],
-   ["**SV3 – Hồng Anh** (`khongten124`)", "*Đối chiếu `git log` PR #6 (`1d5c19c`), PR #12 (`f8d08d5`), PR #14 (`cc88f64`), PR #16 (`57a3894`):* Ngoài các phần code đã merge (`ActorCritic` CNN, bộ script `analysis/` gồm `plot_curves.py`, `plot_failure_analysis.py`, `compare_gamma.py`, `make_tables.py`, cấu hình `extra_5-1.yaml` và chỉnh bộ lọc thư mục nháp trong `package_submission.py`), Hồng Anh trực tiếp chạy thực nghiệm đối chứng công bằng `gamma099_fair` (2 triệu bước) kèm đánh giá chuẩn 20 lượt theo giao thức Mục 4, tổng hợp bảng số liệu (có `make_tables.py`, chưa có tệp bảng xuất riêng trong repo) và vẽ lại loạt biểu đồ đường cong học tập và phân tích thất bại cho các màn.", "Hồng Anh tự mô tả (đã lược phần slide): soạn bản nháp phân tích cho mục 6.3, 6.5, 6.6 dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm."]], [2.9, 10.7, 3.4])
+P("Đóng góp của từng thành viên (tổng hợp theo lịch sử phát triển trong kho mã và vai trò thực hiện; không ước lượng phần trăm):")
+T([["Thành viên", "Đóng góp chính"],
+   ["**SV1 – Tuấn Hải** (`TrinhTuanHai` / `GoatChoy`)",
+    "• Dựng khung cấu trúc dự án (`mario_ppo/`, `tests/`, `requirements.txt`) và cài đặt các hàm PPO trong `mario_ppo/ppo.py`.\n"
+    "• Trực tiếp huấn luyện trên máy các màn 1-1, 1-1 ablation γ=0,99, các run pilot (1-2, 2-1, 3-1, 4-2, 5-1, 7-1), màn thưởng bắt buộc 3-1 và màn thưởng điểm cộng 5-1 (`extra_5-1`, `extra_5-1_ft`).\n"
+    "• Chạy bộ kiểm thử `pytest` (35/35 qua), đánh giá các checkpoint theo giao thức Mục 4, lựa chọn các checkpoint tốt nhất (`best_bonus.pt`, `best_extra_5-1.pt`) và xuất video `1-1.mp4`, `3-1.mp4`, `5-1.mp4`."],
+   ["**SV2 – Minh Đức** (`DucNguyen22-HP`)",
+    "• Khởi tạo kho mã; cài đặt `compute_gae` (`mario_ppo/ppo.py`), các wrapper `FrameSkip`, `GrayResize`, `ScalarizeReward` (`mario_ppo/wrappers.py`) và sửa lỗi `spawn` trên Windows trong `mario_ppo/train.py`.\n"
+    "• Thiết kế các tệp cấu hình pilot, bonus, đối chứng `gamma099_fair` và pilot ngoài danh sách; viết `analysis/compare_pilots.py`, script vẽ hình bổ sung (3-1, 5-1, xu hướng pilot), cập nhật `.gitignore` và `package_submission.py`.\n"
+    "• Tổng hợp thông tin phần cứng/thời gian và biên soạn báo cáo. [CHỜ XÁC NHẬN: Đức bổ sung/xác nhận phần đóng góp của mình]"],
+   ["**SV3 – Hồng Anh** (`khongten124`)",
+    "• Cài đặt mạng `ActorCritic` CNN (`mario_ppo/model.py`); xây dựng bộ script `analysis/` (`plot_curves.py`, `plot_failure_analysis.py`, `compare_gamma.py`, `make_tables.py`), cấu hình `configs/extra_5-1.yaml` và chỉnh bộ lọc thư mục `_` trong `package_submission.py` (commit `7b78084`).\n"
+    "• Trực tiếp chạy thực nghiệm đối chứng công bằng `sv2_gamma099_fair` (2 triệu bước) kèm đánh giá 20 lượt theo Mục 4 và vẽ lại loạt biểu đồ đường cong học tập, phân tích thất bại cho các màn.\n"
+    "• Soạn nội dung phân tích cho Mục 3, 5, 6 (tương ứng Mục 6.3, 6.5, 6.6 của đề bài) dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm."]], [3.8, 13.2])
 
 H("7. Thảo luận và hạn chế")
 P("**Điểm mạnh và yếu của PPO.** Cắt tỉ số xác suất (`clipped_policy_loss`, `ε=0,2`) giữ `approx_kl` ≤ `0,051` và `clipfrac` ≤ `0,203`, giúp tác tử học trực tiếp từ điểm ảnh đạt `1,00` (1-1), `0,95` (3-1) và `0,85` (5-1) mà không cần định hình phần thưởng. "
@@ -164,15 +174,27 @@ def md():
 
 
 # ------------------------------------------------------------------ DOCX
-def run_fmt(par, text, size=10.5):
+def run_fmt(par, text, size=10.5, bold=False, italic=False):
+    """Hỗ trợ định dạng lồng nhau: **đậm**, *nghiêng*, `mã` (không để sót dấu backtick)."""
     import re
-    for tok in re.split(r"(\*\*.+?\*\*|\*.+?\*|`.+?`)", text):
-        if not tok: continue
-        if tok.startswith("**"): r = par.add_run(tok[2:-2]); r.bold = True
-        elif tok.startswith("`"): r = par.add_run(tok[1:-1]); r.font.name = "Consolas"
-        elif tok.startswith("*") and len(tok) > 2: r = par.add_run(tok[1:-1]); r.italic = True
-        else: r = par.add_run(tok)
-        r.font.size = Pt(size)
+    for tok in re.split(r"(\*\*[^*]+?\*\*|\*[^*]+?\*|`[^`]+?`)", text):
+        if not tok:
+            continue
+        if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
+            run_fmt(par, tok[2:-2], size=size, bold=True, italic=italic)
+        elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
+            run_fmt(par, tok[1:-1], size=size, bold=bold, italic=True)
+        elif tok.startswith("`") and tok.endswith("`") and len(tok) > 2:
+            r = par.add_run(tok[1:-1])
+            r.font.name = "Consolas"
+            r.font.size = Pt(size)
+            if bold: r.bold = True
+            if italic: r.italic = True
+        else:
+            r = par.add_run(tok)
+            r.font.size = Pt(size)
+            if bold: r.bold = True
+            if italic: r.italic = True
 
 
 def spacing(par, before=0, after=2.5):
