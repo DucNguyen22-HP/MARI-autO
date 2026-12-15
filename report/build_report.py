@@ -19,14 +19,16 @@ def F(*figs): B.append(("f", figs))
 
 
 # ------------------------------------------------------------------ NỘI DUNG
-B.append(("title", "BÁO CÁO ĐỒ ÁN: DẠY MARIO VƯỢT MÀN BẰNG PPO"))
-P("Nhóm [CHỜ: số nhóm]. Thành viên: SV1 – Tuấn Hải; SV2 – Minh Đức; SV3 – Hồng Anh ([CHỜ: họ tên đầy đủ và MSSV]). Học phần Học tăng cường, học kỳ 1 năm học 2026–2027.")
+B.append(("title", "DẠY MARIO VƯỢT MÀN BẰNG PPO (PROXIMAL POLICY OPTIMIZATION)"))
+B.append(("authors",
+          "Nhóm 14  —  Học phần Học tăng cường (HK1 2026–2027)\n"
+          "SV1: Trịnh Tuấn Hải (24022318)   •   SV2: Nguyễn Minh Đức (24022294)   •   SV3: Tống Đức Hồng Anh (24022258)"))
 
-H("Kết quả tổng hợp")
-P("Màn **1-1** (Mục 3.2): `flag_rate` = **1,00** (20/20 lượt, seed 2026, `ket-qua-1-1.json`, `checkpoints/best_1-1.pt`, bước `2,002,944`; `1-1.mp4`). "
-  "Màn thưởng bắt buộc **3-1** (thuộc danh sách 1-2, 1-4, 2-1, 3-1, 3-3, 4-1, 5-2, 6-1; Mục 3.3, chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,95** (19/20 lượt, seed 2026, `ket-qua-3-1.json`, `checkpoints/best_bonus.pt`, bước `7,503,872`; `3-1.mp4`; ngân sách bước mới `5,500,928 < 10,000,000`). "
-  "Màn thưởng ngoài danh sách **5-1** (chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,85** (17/20 lượt, seed 2026, `ket-qua-5-1.json`, `checkpoints/best_extra_5-1.pt`, bước `7,000,064`, `mean_x_pos = 2913,95`; `5-1.mp4`; tổng bước mới đã tiêu `6,615,040 < 10,000,000`; điểm thưởng `10·min(1, 0,85/0,8) = 10,0/10`). "
-  "Ghi chú: `runs/1-1/2026-11-29_09-01-58` đặt tên theo giờ UTC của WSL.")
+B.append(("abstract",
+          "Màn **1-1** (Mục 3.2): `flag_rate` = **1,00** (20/20 lượt, seed 2026, `ket-qua-1-1.json`, `checkpoints/best_1-1.pt`, bước `2,002,944`; `1-1.mp4`). "
+          "Màn thưởng bắt buộc **3-1** (thuộc danh sách 1-2, 1-4, 2-1, 3-1, 3-3, 4-1, 5-2, 6-1; Mục 3.3, chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,95** (19/20 lượt, seed 2026, `ket-qua-3-1.json`, `checkpoints/best_bonus.pt`, bước `7,503,872`; `3-1.mp4`; ngân sách bước mới `5,500,928 < 10,000,000`). "
+          "Màn thưởng ngoài danh sách **5-1** (chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,85** (17/20 lượt, seed 2026, `ket-qua-5-1.json`, `checkpoints/best_extra_5-1.pt`, bước `7,000,064`, `mean_x_pos = 2913,95`; `5-1.mp4`; tổng bước mới đã tiêu `6,615,040 < 10,000,000`; điểm thưởng `10·min(1, 0,85/0,8) = 10,0/10`). "
+          "Bộ kiểm thử `pytest` đạt **35/35 qua**. Ghi chú: `runs/1-1/2026-11-29_09-01-58` đặt tên theo giờ UTC của WSL."))
 
 H("1. Cài đặt")
 P("**Wrapper** (`mario_ppo/wrappers.py`). *FrameSkip* lặp hành động `skip=4` khung, cộng véc-tơ phần thưởng (`float32`), dừng sớm khi lượt kết thúc/bị cắt, trả max theo từng điểm ảnh của hai khung cuối (chống nhấp nháy sprite NES). "
@@ -133,18 +135,18 @@ P("**Nhóm đã thử gì và lý do chuyển từ 2-1 sang 3-1.** Nhóm giữ `
 H("6. Phân công")
 P("Đóng góp của từng thành viên (tổng hợp theo lịch sử phát triển trong kho mã và vai trò thực hiện; không ước lượng phần trăm):")
 T([["Thành viên", "Đóng góp chính"],
-   ["**SV1 – Tuấn Hải** (`TrinhTuanHai` / `GoatChoy`)",
+   ["**SV1 – Trịnh Tuấn Hải**\n(MSSV: 24022318)",
     "• Dựng khung cấu trúc dự án (`mario_ppo/`, `tests/`, `requirements.txt`) và cài đặt các hàm PPO trong `mario_ppo/ppo.py`.\n"
     "• Trực tiếp huấn luyện trên máy các màn 1-1, 1-1 ablation γ=0,99, các run pilot (1-2, 2-1, 3-1, 4-2, 5-1, 7-1), màn thưởng bắt buộc 3-1 và màn thưởng điểm cộng 5-1 (`extra_5-1`, `extra_5-1_ft`).\n"
     "• Chạy bộ kiểm thử `pytest` (35/35 qua), đánh giá các checkpoint theo giao thức Mục 4, lựa chọn các checkpoint tốt nhất (`best_bonus.pt`, `best_extra_5-1.pt`) và xuất video `1-1.mp4`, `3-1.mp4`, `5-1.mp4`."],
-   ["**SV2 – Minh Đức** (`DucNguyen22-HP`)",
+   ["**SV2 – Nguyễn Minh Đức**\n(MSSV: 24022294)",
     "• Khởi tạo kho mã; cài đặt `compute_gae` (`mario_ppo/ppo.py`), các wrapper `FrameSkip`, `GrayResize`, `ScalarizeReward` (`mario_ppo/wrappers.py`) và sửa lỗi `spawn` trên Windows trong `mario_ppo/train.py`.\n"
     "• Thiết kế các tệp cấu hình pilot, bonus, đối chứng `gamma099_fair` và pilot ngoài danh sách; viết `analysis/compare_pilots.py`, script vẽ hình bổ sung (3-1, 5-1, xu hướng pilot), cập nhật `.gitignore` và `package_submission.py`.\n"
-    "• Tổng hợp thông tin phần cứng/thời gian và biên soạn báo cáo. [CHỜ XÁC NHẬN: Đức bổ sung/xác nhận phần đóng góp của mình]"],
-   ["**SV3 – Hồng Anh** (`khongten124`)",
+    "• Tổng hợp thông tin phần cứng/thời gian, biên soạn báo cáo và slide, phân công công việc và điều phối làm việc nhóm."],
+   ["**SV3 – Tống Đức Hồng Anh**\n(MSSV: 24022258)",
     "• Cài đặt mạng `ActorCritic` CNN (`mario_ppo/model.py`); xây dựng bộ script `analysis/` (`plot_curves.py`, `plot_failure_analysis.py`, `compare_gamma.py`, `make_tables.py`), cấu hình `configs/extra_5-1.yaml` và chỉnh bộ lọc thư mục `_` trong `package_submission.py` (commit `7b78084`).\n"
     "• Trực tiếp chạy thực nghiệm đối chứng công bằng `sv2_gamma099_fair` (2 triệu bước) kèm đánh giá 20 lượt theo Mục 4 và vẽ lại loạt biểu đồ đường cong học tập, phân tích thất bại cho các màn.\n"
-    "• Soạn nội dung phân tích cho Mục 3, 5, 6 (tương ứng Mục 6.3, 6.5, 6.6 của đề bài) dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm."]], [3.8, 13.2])
+    "• Soạn nội dung phân tích cho Mục 3, 5, 6 (tương ứng Mục 6.3, 6.5, 6.6 của đề bài) dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm."]], [4.0, 13.0])
 
 H("7. Thảo luận và hạn chế")
 P("**Điểm mạnh và yếu của PPO.** Cắt tỉ số xác suất (`clipped_policy_loss`, `ε=0,2`) giữ `approx_kl` ≤ `0,051` và `clipfrac` ≤ `0,203`, giúp tác tử học trực tiếp từ điểm ảnh đạt `1,00` (1-1), `0,95` (3-1) và `0,85` (5-1) mà không cần định hình phần thưởng. "
@@ -163,42 +165,102 @@ def md():
     for b in B:
         k = b[0]
         if k == "title": out.append("# " + b[1] + "\n")
+        elif k == "authors": out.append(b[1] + "\n")
+        elif k == "abstract": out.append("\n## Tóm tắt kết quả\n\n" + b[1] + "\n")
         elif k == "h": out.append("\n## " + b[1] + "\n")
         elif k == "p": out.append(b[1] + "\n")
         elif k == "t":
             r = b[1]; out.append("| " + " | ".join(r[0]) + " |"); out.append("|" + "---|" * len(r[0]))
-            out += ["| " + " | ".join(x) + " |" for x in r[1:]]; out.append("")
+            out += ["| " + " | ".join(c.replace("\n", " ") for c in x) + " |" for x in r[1:]]; out.append("")
         elif k == "f":
             for fn, cap in b[1]: out.append(f'<img src="../{fn}" width="320" alt="{cap}"> \n*{cap}*\n')
     return "\n".join(out)
 
 
-# ------------------------------------------------------------------ DOCX
-def run_fmt(par, text, size=10.5, bold=False, italic=False):
+# ------------------------------------------------------------------ DOCX (ACL / Academic style)
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls
+from docx.shared import RGBColor
+
+NAVY = RGBColor(0x16, 0x2B, 0x4C)
+MUTED = RGBColor(0x4A, 0x55, 0x68)
+
+
+def set_cell_shading(cell, fill_hex):
+    cell._tc.get_or_add_tcPr().append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
+
+
+def set_cell_margins(cell, top=55, bottom=55, left=85, right=85):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcMar = OxmlElement("w:tcMar")
+    for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), str(val))
+        node.set(qn("w:type"), "dxa")
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+
+def set_cell_borders(cell, top=None, bottom=None, left="none", right="none"):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcBorders = OxmlElement("w:tcBorders")
+    for side, spec in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        if spec is None:
+            continue
+        el = OxmlElement(f"w:{side}")
+        if spec == "none":
+            el.set(qn("w:val"), "nil")
+        else:
+            val, sz, color = spec
+            el.set(qn("w:val"), val); el.set(qn("w:sz"), str(sz)); el.set(qn("w:color"), color)
+        tcBorders.append(el)
+    tcPr.append(tcBorders)
+
+
+def set_para_bottom_border(par, color="162B4C", sz="6"):
+    pPr = par._p.get_or_add_pPr()
+    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="{sz}" w:space="2" w:color="{color}"/></w:pBdr>')
+    pPr.append(pBdr)
+
+
+def add_page_number_footer(section):
+    footer = section.footer
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r1 = p.add_run("Đồ án Học tăng cường — Mario PPO  |  Trang ")
+    r1.font.name = "Times New Roman"; r1.font.size = Pt(9); r1.font.color.rgb = MUTED
+    fld = parse_xml(f'<w:fldSimple {nsdecls("w")} w:instr="PAGE"/>')
+    p._p.append(fld)
+
+
+def run_fmt(par, text, size=10.5, bold=False, italic=False, color=None):
     """Hỗ trợ định dạng lồng nhau: **đậm**, *nghiêng*, `mã` (không để sót dấu backtick)."""
     import re
     for tok in re.split(r"(\*\*[^*]+?\*\*|\*[^*]+?\*|`[^`]+?`)", text):
         if not tok:
             continue
         if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
-            run_fmt(par, tok[2:-2], size=size, bold=True, italic=italic)
+            run_fmt(par, tok[2:-2], size=size, bold=True, italic=italic, color=color)
         elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
-            run_fmt(par, tok[1:-1], size=size, bold=bold, italic=True)
+            run_fmt(par, tok[1:-1], size=size, bold=bold, italic=True, color=color)
         elif tok.startswith("`") and tok.endswith("`") and len(tok) > 2:
             r = par.add_run(tok[1:-1])
             r.font.name = "Consolas"
-            r.font.size = Pt(size)
+            r.font.size = Pt(max(8.0, size - 1.0))
             if bold: r.bold = True
             if italic: r.italic = True
+            if color: r.font.color.rgb = color
         else:
             r = par.add_run(tok)
+            r.font.name = "Times New Roman"
             r.font.size = Pt(size)
             if bold: r.bold = True
             if italic: r.italic = True
+            if color: r.font.color.rgb = color
 
 
-def spacing(par, before=0, after=2.5):
-    f = par.paragraph_format; f.space_before = Pt(before); f.space_after = Pt(after); f.line_spacing = 1.0
+def spacing(par, before=0, after=3.5, line=1.12):
+    f = par.paragraph_format; f.space_before = Pt(before); f.space_after = Pt(after); f.line_spacing = line
 
 
 def docx():
@@ -206,41 +268,83 @@ def docx():
     s = d.sections[0]
     s.page_width, s.page_height = Cm(21), Cm(29.7)
     s.left_margin = s.right_margin = s.top_margin = s.bottom_margin = Cm(2)
-    st = d.styles["Normal"]; st.font.name = "Calibri"; st.font.size = Pt(10.5)
-    st.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
+    s.footer_distance = Cm(1.0)
+    add_page_number_footer(s)
+
+    st = d.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(10.5)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+
     for idx, b in enumerate(B):
         k = b[0]
         is_last = idx == len(B) - 1
         if k == "title":
             p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            r = p.add_run(b[1]); r.bold = True; r.font.size = Pt(13); spacing(p, 0, 4)
+            r = p.add_run(b[1]); r.font.name = "Times New Roman"; r.bold = True
+            r.font.size = Pt(14); r.font.color.rgb = NAVY
+            spacing(p, 0, 3, 1.05)
+        elif k == "authors":
+            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            r = p.add_run(b[1]); r.font.name = "Times New Roman"; r.font.size = Pt(9.8); r.font.color.rgb = MUTED
+            set_para_bottom_border(p, color="CBD5E1", sz="6")
+            spacing(p, 0, 6, 1.15)
+        elif k == "abstract":
+            t = d.add_table(rows=1, cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = t.cell(0, 0); c.width = Cm(17.0)
+            set_cell_shading(c, "F4F7FB")
+            set_cell_margins(c, top=75, bottom=75, left=120, right=120)
+            set_cell_borders(c, top=("single", 8, "162B4C"), bottom=("single", 8, "162B4C"), left=("single", 18, "162B4C"), right="none")
+            par = c.paragraphs[0]; par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            spacing(par, 0, 0, 1.10)
+            run_fmt(par, "**Tóm tắt kết quả.** " + b[1], size=9.8)
+            spacing(d.add_paragraph(), 0, 2, 1.0)
         elif k == "h":
-            p = d.add_paragraph(); r = p.add_run(b[1]); r.bold = True; r.font.size = Pt(11.5); spacing(p, 5, 2)
+            p = d.add_paragraph()
+            r = p.add_run(b[1]); r.font.name = "Times New Roman"; r.bold = True
+            r.font.size = Pt(11.5); r.font.color.rgb = NAVY
+            set_para_bottom_border(p, color="CBD5E1", sz="4")
+            spacing(p, 7, 3, 1.05)
             p.paragraph_format.keep_with_next = True
         elif k == "p":
-            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY; run_fmt(p, b[1]); spacing(p)
+            p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY; run_fmt(p, b[1], size=10.5); spacing(p)
         elif k == "t":
             rows, w = b[1], b[2]
-            t = d.add_table(rows=len(rows), cols=len(rows[0])); t.style = "Table Grid"; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            t = d.add_table(rows=len(rows), cols=len(rows[0])); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            n_rows = len(rows)
             for i, row in enumerate(rows):
-                for j, c in enumerate(row):
+                for j, c_text in enumerate(row):
                     cell = t.cell(i, j); cell.text = ""
                     if w: cell.width = Cm(w[j])
-                    par = cell.paragraphs[0]; spacing(par, 0, 0); run_fmt(par, c, 8.8)
+                    set_cell_margins(cell, top=50, bottom=50, left=75, right=75)
+                    # Booktabs: top rule đậm, mid rule dưới header, bottom rule đậm, không kẻ dọc
                     if i == 0:
-                        for r in par.runs: r.bold = True
+                        set_cell_shading(cell, "EDF2F7")
+                        set_cell_borders(cell, top=("single", 10, "162B4C"), bottom=("single", 6, "162B4C"))
+                    elif i == n_rows - 1:
+                        if i % 2 == 0: set_cell_shading(cell, "FAFBFD")
+                        set_cell_borders(cell, top="none", bottom=("single", 10, "162B4C"))
+                    else:
+                        if i % 2 == 0: set_cell_shading(cell, "FAFBFD")
+                        set_cell_borders(cell, top="none", bottom=("single", 2, "E2E8F0"))
+                    par = cell.paragraphs[0]; spacing(par, 0, 0, 1.05)
+                    run_fmt(par, c_text, size=8.8, bold=(i == 0), color=(NAVY if i == 0 else None))
             if not is_last:
-                spacing(d.add_paragraph(), 0, 1.5)
+                spacing(d.add_paragraph(), 0, 2, 1.0)
         elif k == "f":
             figs = b[1]
             t = d.add_table(rows=2, cols=len(figs)); t.alignment = WD_TABLE_ALIGNMENT.CENTER
             for j, (fn, cap) in enumerate(figs):
-                c = t.cell(0, j); c.width = Cm(8.5); par = c.paragraphs[0]; par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                par.add_run().add_picture(fn, width=Cm(8.3)); spacing(par, 0, 0)
-                c2 = t.cell(1, j); c2.width = Cm(8.5); p2 = c2.paragraphs[0]; p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                run_fmt(p2, cap, 8.8); spacing(p2, 0, 0)
+                c = t.cell(0, j); c.width = Cm(8.5)
+                set_cell_borders(c, top="none", bottom="none", left="none", right="none")
+                set_cell_margins(c, top=20, bottom=20, left=35, right=35)
+                par = c.paragraphs[0]; par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                par.add_run().add_picture(fn, width=Cm(8.3)); spacing(par, 0, 0, 1.0)
+                c2 = t.cell(1, j); c2.width = Cm(8.5)
+                set_cell_borders(c2, top="none", bottom="none", left="none", right="none")
+                set_cell_margins(c2, top=15, bottom=30, left=35, right=35)
+                p2 = c2.paragraphs[0]; p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                run_fmt(p2, cap, size=8.6, italic=True, color=MUTED); spacing(p2, 0, 0, 1.05)
             if not is_last:
-                spacing(d.add_paragraph(), 0, 1.5)
+                spacing(d.add_paragraph(), 0, 2, 1.0)
     d.save("report/bao-cao.docx")
 
 

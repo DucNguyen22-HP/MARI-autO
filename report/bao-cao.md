@@ -1,11 +1,12 @@
-# BÁO CÁO ĐỒ ÁN: DẠY MARIO VƯỢT MÀN BẰNG PPO
+# DẠY MARIO VƯỢT MÀN BẰNG PPO (PROXIMAL POLICY OPTIMIZATION)
 
-Nhóm [CHỜ: số nhóm]. Thành viên: SV1 – Tuấn Hải; SV2 – Minh Đức; SV3 – Hồng Anh ([CHỜ: họ tên đầy đủ và MSSV]). Học phần Học tăng cường, học kỳ 1 năm học 2026–2027.
+Nhóm 14  —  Học phần Học tăng cường (HK1 2026–2027)
+SV1: Trịnh Tuấn Hải (24022318)   •   SV2: Nguyễn Minh Đức (24022294)   •   SV3: Tống Đức Hồng Anh (24022258)
 
 
-## Kết quả tổng hợp
+## Tóm tắt kết quả
 
-Màn **1-1** (Mục 3.2): `flag_rate` = **1,00** (20/20 lượt, seed 2026, `ket-qua-1-1.json`, `checkpoints/best_1-1.pt`, bước `2,002,944`; `1-1.mp4`). Màn thưởng bắt buộc **3-1** (thuộc danh sách 1-2, 1-4, 2-1, 3-1, 3-3, 4-1, 5-2, 6-1; Mục 3.3, chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,95** (19/20 lượt, seed 2026, `ket-qua-3-1.json`, `checkpoints/best_bonus.pt`, bước `7,503,872`; `3-1.mp4`; ngân sách bước mới `5,500,928 < 10,000,000`). Màn thưởng ngoài danh sách **5-1** (chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,85** (17/20 lượt, seed 2026, `ket-qua-5-1.json`, `checkpoints/best_extra_5-1.pt`, bước `7,000,064`, `mean_x_pos = 2913,95`; `5-1.mp4`; tổng bước mới đã tiêu `6,615,040 < 10,000,000`; điểm thưởng `10·min(1, 0,85/0,8) = 10,0/10`). Ghi chú: `runs/1-1/2026-11-29_09-01-58` đặt tên theo giờ UTC của WSL.
+Màn **1-1** (Mục 3.2): `flag_rate` = **1,00** (20/20 lượt, seed 2026, `ket-qua-1-1.json`, `checkpoints/best_1-1.pt`, bước `2,002,944`; `1-1.mp4`). Màn thưởng bắt buộc **3-1** (thuộc danh sách 1-2, 1-4, 2-1, 3-1, 3-3, 4-1, 5-2, 6-1; Mục 3.3, chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,95** (19/20 lượt, seed 2026, `ket-qua-3-1.json`, `checkpoints/best_bonus.pt`, bước `7,503,872`; `3-1.mp4`; ngân sách bước mới `5,500,928 < 10,000,000`). Màn thưởng ngoài danh sách **5-1** (chuyển giao từ `best_1-1.pt`): `flag_rate` = **0,85** (17/20 lượt, seed 2026, `ket-qua-5-1.json`, `checkpoints/best_extra_5-1.pt`, bước `7,000,064`, `mean_x_pos = 2913,95`; `5-1.mp4`; tổng bước mới đã tiêu `6,615,040 < 10,000,000`; điểm thưởng `10·min(1, 0,85/0,8) = 10,0/10`). Bộ kiểm thử `pytest` đạt **35/35 qua**. Ghi chú: `runs/1-1/2026-11-29_09-01-58` đặt tên theo giờ UTC của WSL.
 
 
 ## 1. Cài đặt
@@ -135,15 +136,9 @@ Mỗi hình có 6 đồ thị theo `global_step`: lợi tức, `x_pos`, `flag_ra
 
 | Thành viên | Đóng góp chính |
 |---|---|
-| **SV1 – Tuấn Hải** (`TrinhTuanHai` / `GoatChoy`) | • Dựng khung cấu trúc dự án (`mario_ppo/`, `tests/`, `requirements.txt`) và cài đặt các hàm PPO trong `mario_ppo/ppo.py`.
-• Trực tiếp huấn luyện trên máy các màn 1-1, 1-1 ablation γ=0,99, các run pilot (1-2, 2-1, 3-1, 4-2, 5-1, 7-1), màn thưởng bắt buộc 3-1 và màn thưởng điểm cộng 5-1 (`extra_5-1`, `extra_5-1_ft`).
-• Chạy bộ kiểm thử `pytest` (35/35 qua), đánh giá các checkpoint theo giao thức Mục 4, lựa chọn các checkpoint tốt nhất (`best_bonus.pt`, `best_extra_5-1.pt`) và xuất video `1-1.mp4`, `3-1.mp4`, `5-1.mp4`. |
-| **SV2 – Minh Đức** (`DucNguyen22-HP`) | • Khởi tạo kho mã; cài đặt `compute_gae` (`mario_ppo/ppo.py`), các wrapper `FrameSkip`, `GrayResize`, `ScalarizeReward` (`mario_ppo/wrappers.py`) và sửa lỗi `spawn` trên Windows trong `mario_ppo/train.py`.
-• Thiết kế các tệp cấu hình pilot, bonus, đối chứng `gamma099_fair` và pilot ngoài danh sách; viết `analysis/compare_pilots.py`, script vẽ hình bổ sung (3-1, 5-1, xu hướng pilot), cập nhật `.gitignore` và `package_submission.py`.
-• Tổng hợp thông tin phần cứng/thời gian và biên soạn báo cáo. [CHỜ XÁC NHẬN: Đức bổ sung/xác nhận phần đóng góp của mình] |
-| **SV3 – Hồng Anh** (`khongten124`) | • Cài đặt mạng `ActorCritic` CNN (`mario_ppo/model.py`); xây dựng bộ script `analysis/` (`plot_curves.py`, `plot_failure_analysis.py`, `compare_gamma.py`, `make_tables.py`), cấu hình `configs/extra_5-1.yaml` và chỉnh bộ lọc thư mục `_` trong `package_submission.py` (commit `7b78084`).
-• Trực tiếp chạy thực nghiệm đối chứng công bằng `sv2_gamma099_fair` (2 triệu bước) kèm đánh giá 20 lượt theo Mục 4 và vẽ lại loạt biểu đồ đường cong học tập, phân tích thất bại cho các màn.
-• Soạn nội dung phân tích cho Mục 3, 5, 6 (tương ứng Mục 6.3, 6.5, 6.6 của đề bài) dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm. |
+| **SV1 – Trịnh Tuấn Hải** (MSSV: 24022318) | • Dựng khung cấu trúc dự án (`mario_ppo/`, `tests/`, `requirements.txt`) và cài đặt các hàm PPO trong `mario_ppo/ppo.py`. • Trực tiếp huấn luyện trên máy các màn 1-1, 1-1 ablation γ=0,99, các run pilot (1-2, 2-1, 3-1, 4-2, 5-1, 7-1), màn thưởng bắt buộc 3-1 và màn thưởng điểm cộng 5-1 (`extra_5-1`, `extra_5-1_ft`). • Chạy bộ kiểm thử `pytest` (35/35 qua), đánh giá các checkpoint theo giao thức Mục 4, lựa chọn các checkpoint tốt nhất (`best_bonus.pt`, `best_extra_5-1.pt`) và xuất video `1-1.mp4`, `3-1.mp4`, `5-1.mp4`. |
+| **SV2 – Nguyễn Minh Đức** (MSSV: 24022294) | • Khởi tạo kho mã; cài đặt `compute_gae` (`mario_ppo/ppo.py`), các wrapper `FrameSkip`, `GrayResize`, `ScalarizeReward` (`mario_ppo/wrappers.py`) và sửa lỗi `spawn` trên Windows trong `mario_ppo/train.py`. • Thiết kế các tệp cấu hình pilot, bonus, đối chứng `gamma099_fair` và pilot ngoài danh sách; viết `analysis/compare_pilots.py`, script vẽ hình bổ sung (3-1, 5-1, xu hướng pilot), cập nhật `.gitignore` và `package_submission.py`. • Tổng hợp thông tin phần cứng/thời gian, biên soạn báo cáo và slide, phân công công việc và điều phối làm việc nhóm. |
+| **SV3 – Tống Đức Hồng Anh** (MSSV: 24022258) | • Cài đặt mạng `ActorCritic` CNN (`mario_ppo/model.py`); xây dựng bộ script `analysis/` (`plot_curves.py`, `plot_failure_analysis.py`, `compare_gamma.py`, `make_tables.py`), cấu hình `configs/extra_5-1.yaml` và chỉnh bộ lọc thư mục `_` trong `package_submission.py` (commit `7b78084`). • Trực tiếp chạy thực nghiệm đối chứng công bằng `sv2_gamma099_fair` (2 triệu bước) kèm đánh giá 20 lượt theo Mục 4 và vẽ lại loạt biểu đồ đường cong học tập, phân tích thất bại cho các màn. • Soạn nội dung phân tích cho Mục 3, 5, 6 (tương ứng Mục 6.3, 6.5, 6.6 của đề bài) dựa trên số liệu thực tế trong repo và rà soát báo cáo của nhóm. |
 
 
 ## 7. Thảo luận và hạn chế
