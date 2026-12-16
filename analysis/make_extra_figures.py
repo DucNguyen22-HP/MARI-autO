@@ -48,7 +48,7 @@ def fig2():
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.hist(xs, bins=16, range=(0, 3250), color="#e74c3c", edgecolor="k", alpha=.75)
     ax.axvline(d["mean_x_pos"], color="b", ls="--", label=f"x trung bình {d['mean_x_pos']:.0f}")
-    ax.axvline(3160, color="g", ls=":", label="cột cờ ~3160")
+    ax.axvline(3193, color="g", ls=":", label="cột cờ 3193")
     i = 10
     ax.annotate(f"lượt {i+1}: chết ở x={xs[i]} sau {d['steps'][i]} bước", xy=(xs[i], 1), xytext=(1100, 5),
                 arrowprops=dict(arrowstyle="->"))
