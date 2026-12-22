@@ -28,21 +28,42 @@ class ActorCritic(nn.Module):
       - forward: chuẩn hóa điểm ảnh uint8 về [0, 1], chạy thân, trả (logits, value) với value shape (B,).
     """
 
-    def __init__(self, n_actions, in_channels=4):
+    def __init__(self, n_actions, in_channels=4, arch="nature"):
         super().__init__()
-        self.trunk = nn.Sequential(
-            _init(nn.Conv2d(in_channels, 32, kernel_size=8, stride=4)),
-            nn.ReLU(),
-            _init(nn.Conv2d(32, 64, kernel_size=4, stride=2)),
-            nn.ReLU(),
-            _init(nn.Conv2d(64, 64, kernel_size=3, stride=1)),
-            nn.ReLU(),
-            nn.Flatten(),
-            _init(nn.Linear(64 * 7 * 7, 512)),
-            nn.ReLU(),
-        )
-        self.policy = _init(nn.Linear(512, n_actions), gain=0.01)
-        self.value = _init(nn.Linear(512, 1), gain=1.0)
+        self.arch = arch
+        if arch == "nature":
+            self.trunk = nn.Sequential(
+                _init(nn.Conv2d(in_channels, 32, kernel_size=8, stride=4)),
+                nn.ReLU(),
+                _init(nn.Conv2d(32, 64, kernel_size=4, stride=2)),
+                nn.ReLU(),
+                _init(nn.Conv2d(64, 64, kernel_size=3, stride=1)),
+                nn.ReLU(),
+                nn.Flatten(),
+                _init(nn.Linear(64 * 7 * 7, 512)),
+                nn.ReLU(),
+            )
+            feat_dim = 512
+        elif arch == "micro":
+            # Kiến trúc siêu gọn (~88k tham số, nhỏ hơn 19 lần so với Nature-DQN 1,69M):
+            # 84 -> Conv(16,8,4): 20 -> Conv(32,4,2): 9 -> Conv(32,3,2): 4 -> Flatten(512) -> FC(128)
+            self.trunk = nn.Sequential(
+                _init(nn.Conv2d(in_channels, 16, kernel_size=8, stride=4)),
+                nn.ReLU(),
+                _init(nn.Conv2d(16, 32, kernel_size=4, stride=2)),
+                nn.ReLU(),
+                _init(nn.Conv2d(32, 32, kernel_size=3, stride=2)),
+                nn.ReLU(),
+                nn.Flatten(),
+                _init(nn.Linear(32 * 4 * 4, 128)),
+                nn.ReLU(),
+            )
+            feat_dim = 128
+        else:
+            raise ValueError(f"Unknown ActorCritic arch: {arch!r}")
+
+        self.policy = _init(nn.Linear(feat_dim, n_actions), gain=0.01)
+        self.value = _init(nn.Linear(feat_dim, 1), gain=1.0)
 
     def forward(self, obs):
         x = obs.to(dtype=torch.float32) / 255.0
